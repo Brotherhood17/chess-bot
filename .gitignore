@@ -1,0 +1,4 @@
+release/key.pem
+dist/
+node_modules/
+.wrangler/

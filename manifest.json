@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Autopilot",
+  "version": "1.0.0",
+  "description": "Auto-plays chess.com games with a bundled engine. Reads the live board, searches, and plays through the page's own move API.",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1NBgsY8/yFJ459nGEYW36QItg8xuFkSAXOm1NkwNNPKhYVIGnCpHsXEDSPWPRWBPh91G8aZBc7cV6pPjD+eAVlnXlfPHu9U44O7JsIHS2EvRJyCdPt/cO7KDLmNkBAkRhlkPnZinIGN4spJWnmAJrnUtoNcmvM5dI6oZKgf6se3Toll4NfLaK4itf0x0TGlWQ5zkRRs4DVQeRvxzR1VCGSvKmTisCrM2vcV7D2cz/x5b3A0rxaHfRI8t68/7IBGl+iJUvssAKT3HxNUsoCLPEeg1q0sgTxnNfmaGdPNR3U5MMoHdy2r4Lhaljsryd9FDpB7Not7im/k405xAgvaZLQIDAQAB",
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*", "https://chess.com/*"],
+      "js": ["engine.js", "bot.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
