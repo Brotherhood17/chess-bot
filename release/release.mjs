@@ -97,11 +97,14 @@ function doPack(base) {
 
 function ghBin() {
   const cfg = readConfig();
-  return flag('--gh') || process.env.GH_BIN || cfg.gh || 'gh';
+  const candidate = flag('--gh') || process.env.GH_BIN || cfg.gh || 'gh';
+  if (candidate !== 'gh') return candidate;
+  const fallback = path.join(process.env.USERPROFILE || '', 'tools', 'gh', 'bin', 'gh.exe');
+  return fs.existsSync(fallback) && !process.env.PATH.includes(path.dirname(fallback)) ? fallback : candidate;
 }
 
 function run(cmdName, cmdArgs, opts = {}) {
-  const r = spawnSync(cmdName, cmdArgs, { cwd: root, encoding: 'utf8', env: { ...process.env, ...opts.env }, shell: process.platform === 'win32' });
+  const r = spawnSync(cmdName, cmdArgs, { cwd: root, encoding: 'utf8', env: { ...process.env, ...opts.env }, windowsHide: true });
   return { status: r.status, out: ((r.stdout || '') + '\n' + (r.stderr || '')).trim(), error: r.error };
 }
 
@@ -131,7 +134,7 @@ if (cmd === 'id') {
   const tag = `v${m.version}`;
 
   // 1. refuse if the GitHub release already exists (bump the version first)
-  const exists = run(gh, ['release', 'view', tag, '--json', 'tagName'], { env: { GH_TOKEN: process.env.GH_TOKEN || '' } });
+  const exists = run(gh, ['release', 'view', tag, '--json', 'tagName']);
   if (exists.status === 0 && exists.out.includes(tag)) {
     console.error(`release ${tag} already exists — run: node release/release.mjs bump patch`);
     process.exit(1);
@@ -150,9 +153,10 @@ if (cmd === 'id') {
 
   // 4. publish GitHub release with artifacts
   const notes = flag('--notes') || `Chess Autopilot ${p.version}\n\nInstall (auto-update, Windows admin once): ${p.base}/install-brave.reg\nextension id: ${p.id}`;
+  // gh treats args as glob patterns — forward slashes only, even on Windows
   const rel = run(gh, ['release', 'create', tag,
-    path.join('dist', p.crxName), path.join('dist', `chess-bot-${p.version}.zip`),
-    path.join('dist', 'site', 'updates.xml'), path.join('dist', 'site', 'install-brave.reg'), path.join('dist', 'site', 'install-chrome.reg'),
+    `dist/site/${p.crxName}`, `dist/chess-bot-${p.version}.zip`,
+    'dist/site/updates.xml', 'dist/site/install-brave.reg', 'dist/site/install-chrome.reg',
     '--title', `Chess Autopilot ${p.version}`, '--notes', notes]);
   if (rel.status !== 0) { console.error('gh release create failed:\n' + rel.out.slice(-800)); process.exit(1); }
   console.log('github release: ' + tag);
